@@ -345,3 +345,31 @@ Services, `*.corrientelebeche.es`). Plan B operativo: tunel cloudflared
 (`cf-quick` -> `https://agricultural-radios-salvador-microphone.trycloudflare.com`,
 anadido a `trusted_domains`) y HPB desactivado en Talk (P2P+TURN). Cuando CF se
 recupere: el monitor restaura el HPB solo y se puede retirar el tunel.
+
+### g) Acceso IPv4 restaurado (22-11 noche): grey-cloud + Let's Encrypt
+Cloudflare confirmo que no puede reasignar las IPs de la zona: el rango
+188.114.96.0/20 esta bloqueado por los ISP espanoles (sentencia LaLiga /
+Telefonica, Juzgado de lo Mercantil n. 6 de Barcelona, 18-12-2024). Solucion
+adoptada:
+1. **DNS only (gris)** en los registros de Cloudflare. Los CNAME siguen
+   apuntando a `pelotxo.synology.me` (Synology DDNS actualiza la IP dinamica).
+2. **Certificado Let's Encrypt desde DSM** (Seguridad -> Certificado -> Agregar):
+   dominio `nube.corrientelebeche.es`, alias separados por `;` sin espacios
+   (p. ej. `signaling.corrientelebeche.es`). Los certificados se guardan en
+   `/usr/syno/etc/certificate/_archive/<id>/` (RSA/ECC + fullchain + privkey).
+3. **Asignacion manual al Reverse Proxy**: cada bloque del w3conf incluye un
+   `cert.conf` de un grupo `ReverseProxy_<uuid>`; se reescribe ese fichero con:
+   `ssl_certificate ..._archive/<id>/ECC-fullchain.pem;` + `ssl_certificate_key`
+   (ECC) y el par RSA. Despues `nginx -s reload`.
+   NOTA: cualquier guardado posterior en la GUI del Reverse Proxy regenera los
+   cert.conf y vuelve al certificado por defecto -> hay que reasignar.
+4. El w3conf regenerado pierde el include `/usr/local/etc/nginx/spreed_ws.conf`
+   (cabeceras WebSocket del signaling) -> re-anadirlo tras cada regeneracion.
+5. Tras el cambio, el HPB volvio a validar el backend (el NAS sirve cert LE
+   valido) y se restauro en Talk (`occ talk:signaling:add ... --verify`).
+
+Segundo certificado (22-11 noche): dominio `office.corrientelebeche.es` + alias
+`correo.corrientelebeche.es;jellyfin.corrientelebeche.es` (id _archive/s1Haql),
+asignado a los grupos `ReverseProxy_ca52d6ee` (office) y `ReverseProxy_976d7512`
+(jellyfin). OnlyOffice verificado abriendo un documento (editor 10.0 activo,
+descarga del DocumentServer por LAN 200).
