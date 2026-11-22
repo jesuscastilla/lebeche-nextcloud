@@ -289,3 +289,59 @@ Cadencia recomendada: **1 vez al mes**, y nunca justo antes de un evento importa
    ```
 
 6. Usar solo el canal **estable** (las etiquetas `latest` y `35.0-apache` lo son).
+---
+
+## Anexo — Incidente 22-11-2026 (asamblea general): lecciones y blindaje
+
+### a) Regla de oro: imagenes SIEMPRE fijadas (nunca `:latest`)
+El 22-11 la asamblea estuvo a punto de quedarse sin TURN: `coturn/coturn:latest`
+se habia actualizado sola a la 4.19.2 (regresion que cuelga el relay init y
+retira opciones como `no-loopback-peers`). Desde entonces TODO va fijado:
+
+| Servicio | Imagen fijada | Donde |
+|---|---|---|
+| Nextcloud | `nextcloud:35.0.3-apache` | `/volume1/stacks/nextcloud/compose.yaml` |
+| coturn | `coturn/coturn:4.6.3` | `/volume1/stacks/coturn/compose.yaml` |
+| HPB Talk | `strukturag/nextcloud-spreed-signaling@sha256:8eca17b1...` | PC `/mnt/overlay/lebeche-tools/compose/talk/compose.yaml` |
+| OnlyOffice | `onlyoffice/documentserver@sha256:ca17889f...` (=10.0) | PC `/mnt/overlay/lebeche-tools/compose/onlyoffice/compose.yaml` |
+| cloudflared | `cloudflare/cloudflared:2025.9.1` | contenedor `cf-quick` |
+
+Para actualizar: elegir version explicita, probar y entonces cambiar el compose.
+**Nunca** `docker compose pull` con `:latest` en produccion.
+
+### b) coturn: rango relay reservado en el kernel
+El rango 50000-50100 cae dentro del rango efimero del kernel (32768-60999) y
+coturn se cuelga en «Wait for relay ports initialization». Reservarlo:
+`sysctl -w net.ipv4.ip_local_reserved_ports=50000-50100` (persistir en una
+tarea de arranque del DSM). Ademas `external-ip` debe reflejar la IP publica
+vigente (cambia con el ISP): hoy `79.112.137.33/192.168.50.94`.
+
+### c) OnlyOffice: descargas por LAN (StorageUrl)
+El DocumentServer descargaba los documentos por la URL publica (Cloudflare) y
+cada fallo/504 de CF aparecia «El servidor de OnlyOffice no esta disponible».
+Configurado: `occ config:app:set onlyoffice StorageUrl --value=http://192.168.50.94:8087/`
+(**con barra final**, si no la URL sale mal: `...:8087apps/...`). El DS ya no
+depende de Cloudflare para abrir documentos.
+
+### d) Signaling HPB: cabeceras WebSocket del w3conf
+El update DSM 7.4.1 regenero el w3conf y perdio `Upgrade`/`Connection` en
+`/spreed`. Restaurado con include persistente `/usr/local/etc/nginx/spreed_ws.conf`
+(location /spreed -> HPB). **Tras cada update DSM: verificar que el include sigue
+en el w3conf y que el WebSocket devuelve 101.**
+
+### e) Monitor de salud horario (contenedor lebeche-cron del PC)
+`/DATA/lebeche-cron/bin/salud.sh` (crontab `0 * * * *`): comprueba nube,
+OnlyOffice, HPB, coturn y el certificado Cloudflare IPv4; envia email a
+`monderas@` solo en cambios de estado; y **restaura automaticamente el HPB en
+Talk** (`occ talk:signaling:add ... --verify`) cuando Cloudflare vuelve a servir
+cert valido. Contrasena sudo del NAS en `/DATA/lebeche-cron/etc/nas.pass` (600).
+
+### f) Incidente Cloudflare (cert IPv4 europeo)
+Desde el 22-11-2026 ~15:00 UTC, Cloudflare sirve el certificado fallback
+`CN=core1.netops.test` en los edges IPv4 europeos `188.114.96.0/23` para todos
+los hostnames de la zona (nube, signaling, ...). IPv6 y las IPs clasicas
+(104.21.25.251 / 172.67.134.244) sirven el certificado bueno (Google Trust
+Services, `*.corrientelebeche.es`). Plan B operativo: tunel cloudflared
+(`cf-quick` -> `https://agricultural-radios-salvador-microphone.trycloudflare.com`,
+anadido a `trusted_domains`) y HPB desactivado en Talk (P2P+TURN). Cuando CF se
+recupere: el monitor restaura el HPB solo y se puede retirar el tunel.
