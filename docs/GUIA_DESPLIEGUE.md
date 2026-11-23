@@ -373,3 +373,27 @@ Segundo certificado (22-11 noche): dominio `office.corrientelebeche.es` + alias
 asignado a los grupos `ReverseProxy_ca52d6ee` (office) y `ReverseProxy_976d7512`
 (jellyfin). OnlyOffice verificado abriendo un documento (editor 10.0 activo,
 descarga del DocumentServer por LAN 200).
+
+### h) Grabacion de llamadas (23-11-2026)
+Servidor de grabacion oficial `nextcloud/nextcloud-talk-recording` construido en el
+PC (imagen local `talk-recording:1.0.0`: ubuntu:20.04 + Firefox + geckodriver +
+ffmpeg + Xvfb; sin Chromium). Compose: `/mnt/overlay/lebeche-tools/compose/recording/`
+(puerto 1234, shm 2g, server.conf con secretos y resolucion 1280x720).
+- El PC NO tiene `docker build` ni plugins cargados: usar
+  `/usr/lib/docker/cli-plugins/docker-buildx` y `/usr/lib/docker/cli-plugins/docker-compose`
+  con `DOCKER_CONFIG=/tmp/dockercfg`.
+- HPB: env `INTERNAL_SHARED_SECRET_KEY` fijada (cliente interno del grabador).
+- Talk: `occ config:app:set spreed recording_servers` con formato
+  `{"secret":"X","servers":[{"server":"http://192.168.50.95:1234","secret":"X"}]}`;
+  la clave que habilita la funcion es `call_recording` (por defecto `yes`).
+- La API de llamadas exige sesion (cookies); con basic auth da 404.
+- Las grabaciones se suben a `files/Talk/Recording/<token>/` del moderador.
+- CPU (i3-3240T): evitar transcodificar en Jellyfin durante una grabacion.
+
+### i) Monitor de salud v2 (cada 5 min)
+`/DATA/lebeche-cron/bin/salud.sh`: comprueba contenedores del PC (socket docker
+montado en lebeche-cron), nube LAN/WAN, HPB, OnlyOffice, recording (404=ok),
+coturn, discos, certificados LE (s_client -checkend 15 dias) y backup BD (7 dias).
+Auto-reparacion con cooldowns (docker start/restart; restart de nextcloud/coturn).
+Un solo aviso por cambio de estado a `hola@diplotech.es` (SMTP
+`smtp.buzondecorreo.com:465`, auth hola@diplotech.es).
