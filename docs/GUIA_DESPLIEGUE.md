@@ -402,3 +402,14 @@ Web (23-11): el sitio de WebStation (`www`/raiz) usaba el certificado de
 pelotxo; emitido LE (`corrientelebeche.es` + alias `www`, _archive/CqwjKN) y
 asignado al grupo `WebStation_cb8ecc8a` (mismo procedimiento de cert.conf que
 en el apartado g.3).
+
+### j) Subidas sin limite (24-11-2026)
+Para subir archivos grandes por navegador hay QUE ajustar los dos limites:
+- `PHP_UPLOAD_LIMIT: 0` y `APACHE_BODY_LIMIT: 0` en el compose (el de Apache
+  vale 1 GB por defecto y es el que daba 413 «Request Entity Too Large»).
+- En `php-nas.ini`: `upload_max_filesize=0`, `post_max_size=0` y
+  `upload_tmp_dir=/var/www/html/data/tmp-upload` (directorio `tmp-upload` en
+  `/volume1/nextcloud`, owner 33:33) para que el temporal de subidas viva en
+  el volumen grande y no llene el overlay del contenedor.
+- Verificado con una subida real de 2,6 GB (PUT 201). Las cuotas por carpeta
+  (100 GB en groupfolders) y por usuario siguen aplicando.

@@ -21,7 +21,9 @@ services:
       OVERWRITECLIURL: https://nube.corrientelebeche.es
       TRUSTED_PROXIES: "127.0.0.1 172.16.0.0/12 192.168.50.0/24"
       PHP_MEMORY_LIMIT: 512M
-      PHP_UPLOAD_LIMIT: 2G
+      PHP_UPLOAD_LIMIT: 0
+      # Apache LimitRequestBody: 0 = sin limite (era el tope real de 1 GB por defecto)
+      APACHE_BODY_LIMIT: 0
       NEXTCLOUD_INIT_HTACCESS: "true"
     volumes:
       - ./html:/var/www/html
