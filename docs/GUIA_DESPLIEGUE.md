@@ -397,3 +397,8 @@ coturn, discos, certificados LE (s_client -checkend 15 dias) y backup BD (7 dias
 Auto-reparacion con cooldowns (docker start/restart; restart de nextcloud/coturn).
 Un solo aviso por cambio de estado a `hola@diplotech.es` (SMTP
 `smtp.buzondecorreo.com:465`, auth hola@diplotech.es).
+
+Web (23-11): el sitio de WebStation (`www`/raiz) usaba el certificado de
+pelotxo; emitido LE (`corrientelebeche.es` + alias `www`, _archive/CqwjKN) y
+asignado al grupo `WebStation_cb8ecc8a` (mismo procedimiento de cert.conf que
+en el apartado g.3).
