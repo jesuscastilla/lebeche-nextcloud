@@ -191,6 +191,13 @@ SMTP Hostalia (smtp.dominioabsoluto.net:587 TLS, monderas@corrientelebeche.es).
 - Provisionamiento automático: `~/scripts/mail-provision.sh` (recorre el grupo `Monderas`
   y crea el buzón donde falte) + crontab diario 05:15. Las cuentas nuevas del grupo lo
   reciben automáticamente.
+- ⚠️ **Carpetas predeterminadas (26-11-2026):** Hostalia no anuncia por IMAP las carpetas
+  especiales `\Trash`/`\Junk`, así que Nextcloud Mail no asigna papelera y no deja borrar
+  correos ("no se ha especificado una papelera de reciclaje"). Solución aplicada:
+  `mail-provision.sh` asigna ahora por BD `trash_mailbox_id` → `Papelera` y
+  `junk_mailbox_id` → `Correo no deseado` (y `sent`/`drafts` → `Sent`/`Drafts`) a todas
+  las cuentas del grupo. Por UI también se puede hacer por cuenta: Ajustes de Correo →
+  la cuenta → Carpetas predeterminadas.
 
 ## 15. Equipos (Teams) visibles con solicitud de admisión
 
