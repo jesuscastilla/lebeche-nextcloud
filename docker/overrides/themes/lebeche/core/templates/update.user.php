@@ -4,11 +4,19 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  *
  * Plantilla personalizada del modo mantenimiento de la nube Lebeche.
- * Sustituye a core/templates/update.user.php de Nextcloud (el core la usa en
- * maintenance mode vía lib/OC.php). Se despliega editando el fichero en
- * /volume1/stacks/nextcloud/html/core/templates/update.user.php (el html está
- * montado como volumen). OJO: una actualización de Nextcloud puede
- * sobrescribirla; re-aplicar después de cada upgrade.
+ *
+ * Se instala como SOBREESCRITURA DE TEMA (no parchea el núcleo, así que
+ * no rompe la verificación de integridad de Nextcloud):
+ *   NAS: /volume1/stacks/nextcloud/html/themes/lebeche/core/templates/update.user.php
+ *   Config: occ config:system:set theme --value=lebeche
+ *
+ * La carpeta /themes está excluida de la firma de código de Nextcloud
+ * (lib/private/IntegrityCheck/Iterator/ExcludeFoldersByPathFilterIterator.php),
+ * y las plantillas de core se buscan primero en themes/<tema>/core/templates/
+ * (lib/private/Template/Template.php → getCoreTemplateDirs).
+ *
+ * OJO tras un upgrade de Nextcloud: si la plantilla original
+ * core/templates/update.user.php cambia, revisar esta sobreescritura.
  */
 ?>
 <div class="guest-box">
