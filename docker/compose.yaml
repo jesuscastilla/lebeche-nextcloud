@@ -1,7 +1,7 @@
 services:
   nextcloud:
-    # Pineada a 35.0.3 (2026-11-19): evitar pulls silenciosos de la rama 35.0.
-    image: nextcloud:35.0.3-apache
+    # Actualizada y pineada a 35.0.4 (2026-12-25): evitar pulls silenciosos de la rama 35.0.
+    image: nextcloud:35.0.4-apache
     container_name: nextcloud
     restart: unless-stopped
     ports:

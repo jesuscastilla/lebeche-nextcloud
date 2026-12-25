@@ -14,6 +14,7 @@
 #   # o añadir a /etc/crontab:  */5 * * * * root /usr/local/bin/nextcloud-watchdog.sh
 
 set -u
+[ -x /usr/local/bin/fix-reverse-proxy-ws.py ] && /usr/bin/python3 /usr/local/bin/fix-reverse-proxy-ws.py >> /var/log/nextcloud-watchdog.log 2>&1
 DOCKER=/usr/local/bin/docker
 CONT=nextcloud
 LOG=/var/log/nextcloud-watchdog.log
